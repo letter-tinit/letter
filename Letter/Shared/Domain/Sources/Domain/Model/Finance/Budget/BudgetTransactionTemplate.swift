@@ -16,10 +16,8 @@ public struct BudgetTransactionTemplate: Identifiable, Equatable {
 
 public struct BudgetConfiguration: Equatable {
     public var transactionTemplates: [BudgetTransactionTemplate]
-    public var cycleDay: Int
 
-    public init(transactionTemplates: [BudgetTransactionTemplate] = [], cycleDay: Int) {
+    public init(transactionTemplates: [BudgetTransactionTemplate] = []) {
         self.transactionTemplates = transactionTemplates
-        self.cycleDay = min(28, max(1, cycleDay))
     }
 }

@@ -463,7 +463,3 @@
 "budget.transactionTemplate.amount.optional" = "Amount (optional)";
 "budget.transactionTemplate.create" = "New template";
 "budget.transactionTemplate.edit" = "Edit template";
-"budget.cycleDay.title" = "Monthly budget day";
-"budget.cycleDay.label" = "Reset day";
-"budget.dailyGuidance" = "You can spend about %@ per day until next budget";
-"budget.dailyGuidance.empty" = "The budget has run out";

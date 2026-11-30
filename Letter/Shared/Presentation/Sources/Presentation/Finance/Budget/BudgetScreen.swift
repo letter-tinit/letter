@@ -23,8 +23,7 @@ struct BudgetScreen: View {
             if let budget = viewModel.budget {
                 VStack(spacing: 0) {
                     BudgetCardView(
-                        amount: budget.remainingAmount.formattedVND,
-                        dailyGuidance: budget.dailySpendingGuidanceMessage(asOf: .now, cycleDay: viewModel.cycleDay)
+                        amount: budget.remainingAmount.formattedVND
                     ) {
                         viewModel.showTransactionTemplates()
                     }
@@ -108,8 +107,6 @@ struct BudgetScreen: View {
                 BudgetTransactionTemplateListView(
                     plans: viewModel.transactionTemplates,
                     canCreateTransaction: viewModel.budget?.isLocked == false,
-                    cycleDay: viewModel.cycleDay,
-                    onCycleDayChange: viewModel.updateCycleDay,
                     onCreateTransaction: viewModel.createTransaction(from:),
                     onSave: viewModel.saveTransactionTemplate,
                     onDelete: viewModel.deleteTransactionTemplate

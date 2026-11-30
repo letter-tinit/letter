@@ -75,14 +75,6 @@ extension BudgetPresentationModel {
         transactions.isEmpty
     }
 
-    func dailySpendingGuidanceMessage(asOf date: Date, cycleDay: Int) -> String {
-        let guidance = domain.dailySpendingGuidance(cycleDay: cycleDay, asOf: date, calendar: .current)
-        let nextDate = guidance.nextBudgetDate.formatted(date: .abbreviated, time: .omitted)
-        guard guidance.amountPerDay > .zero else {
-            return "budget.dailyGuidance.empty".localized
-        }
-        return String(format: "budget.dailyGuidance".localized, guidance.amountPerDay.formattedVND)
-    }
 }
 
 public struct BudgetTransactionPresentationModel: Identifiable {

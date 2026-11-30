@@ -50,8 +50,7 @@ final class AppContainer: AppViewModelFactory {
             BalanceMonthRecord.self,
             BudgetRecord.self,
             BudgetTransactionRecord.self,
-            BudgetFixedPlanRecord.self,
-            BudgetCycleSettingsRecord.self
+            BudgetFixedPlanRecord.self
         ])
         let config: ModelConfiguration
         if let storeURL {

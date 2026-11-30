@@ -1,10 +1,9 @@
 import Foundation
 
 public protocol BudgetConfigurationUseCase {
-    func load(defaultCycleDay: Int) throws -> BudgetConfiguration
+    func load() throws -> BudgetConfiguration
     func save(_ plan: BudgetTransactionTemplate) throws
     func delete(_ planID: UUID) throws
-    func setCycleDay(_ day: Int) throws
 }
 
 public final class ImpBudgetConfigurationUseCase: BudgetConfigurationUseCase {
@@ -14,12 +13,11 @@ public final class ImpBudgetConfigurationUseCase: BudgetConfigurationUseCase {
         self.repository = repository
     }
 
-    public func load(defaultCycleDay: Int) throws -> BudgetConfiguration {
-        try repository.load(defaultCycleDay: defaultCycleDay)
+    public func load() throws -> BudgetConfiguration {
+        try repository.load()
     }
     public func save(_ plan: BudgetTransactionTemplate) throws {
         try repository.saveTransactionTemplate(plan)
     }
     public func delete(_ planID: UUID) throws { try repository.deleteTransactionTemplate(planID) }
-    public func setCycleDay(_ day: Int) throws { try repository.updateCycleDay(day) }
 }

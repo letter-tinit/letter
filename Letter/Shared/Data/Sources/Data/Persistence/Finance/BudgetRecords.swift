@@ -65,17 +65,6 @@ public final class BudgetFixedPlanRecord {
     }
 }
 
-@Model
-public final class BudgetCycleSettingsRecord {
-    @Attribute(.unique) public var id: String
-    public var day: Int
-
-    public init(id: String = "global", day: Int) {
-        self.id = id
-        self.day = min(28, max(1, day))
-    }
-}
-
 extension BudgetRecord {
     func toDomain() -> Budget {
         let creationDate = createdAt ?? month
