@@ -10,8 +10,6 @@ import Styleguide
 public final class ProfileViewModel {
     private let useCase: any ProfileUseCase
     private let calendarPreferences: CalendarPreferences
-    private let voiceSettingsUseCase: any SpeechProviderSettingsUseCase
-    private let appleVoiceCatalog: any AppleSpeechVoiceCatalogRepository
 
     public var profileTitle: String = AppString.ScreenTitle.profile
     private(set) var userProfile: UserProfileSnapshot?
@@ -21,13 +19,6 @@ public final class ProfileViewModel {
     public var exportDocument: BackupDocument?
     public var pendingImport: BackupImport?
     public var toastMessage: ToastMessage?
-    public var selectedProvider: SpeechProvider = .apple
-    public var selectedOfflineModels = OfflineSpeechModel.defaultModels
-    public private(set) var selectedAppleVoiceIDs: [BookLanguage: String] = [:]
-    public private(set) var availableAppleVoices: [BookLanguage: [AppleSpeechVoice]] = [:]
-    public private(set) var selectedOfflineVoices: [OfflineSpeechModel: OfflineSpeechVoice] = [.vieNeuV3Turbo: .ngocLinh]
-    public private(set) var isLoadingVoiceSettings = false
-    public private(set) var isSavingVoiceSettings = false
 
     public var weekStartsOnMonday: Bool {
         calendarPreferences.weekStartsOnMonday
@@ -35,14 +26,10 @@ public final class ProfileViewModel {
 
     public init(
         useCase: any ProfileUseCase,
-        calendarPreferences: CalendarPreferences,
-        voiceSettingsUseCase: any SpeechProviderSettingsUseCase,
-        appleVoiceCatalog: any AppleSpeechVoiceCatalogRepository
+        calendarPreferences: CalendarPreferences
     ) {
         self.useCase = useCase
         self.calendarPreferences = calendarPreferences
-        self.voiceSettingsUseCase = voiceSettingsUseCase
-        self.appleVoiceCatalog = appleVoiceCatalog
         colorScheme = .light
         reload()
     }
@@ -135,56 +122,6 @@ public final class ProfileViewModel {
             show(error)
         }
         onDataChanged()
-    }
-
-    public func reloadVoiceSettings() async {
-        guard !isLoadingVoiceSettings else { return }
-        isLoadingVoiceSettings = true
-        defer { isLoadingVoiceSettings = false }
-        let settingsUseCase = voiceSettingsUseCase
-        let settings = await Task.detached(priority: .userInitiated) {
-            settingsUseCase.load()
-        }.value
-        applyVoiceSettings(settings)
-        availableAppleVoices = Dictionary(uniqueKeysWithValues: BookLanguage.speechDisplayOrder.map {
-            ($0, appleVoiceCatalog.availableVoices(for: $0))
-        })
-    }
-
-    public func saveVoiceSettings() async -> Bool {
-        guard !isSavingVoiceSettings else { return false }
-        isSavingVoiceSettings = true
-        defer { isSavingVoiceSettings = false }
-        let settings = voiceSettingsUseCase.save(
-            provider: selectedProvider,
-            offlineModels: selectedOfflineModels
-        )
-        applyVoiceSettings(settings)
-        return true
-    }
-
-    public func selectedAppleVoiceID(for language: BookLanguage) -> String? { selectedAppleVoiceIDs[language] }
-    public func selectAppleVoice(_ voice: AppleSpeechVoice) {
-        applyVoiceSettings(voiceSettingsUseCase.saveAppleVoiceID(voice.id, for: voice.language))
-    }
-    public func selectedOfflineModel(for language: BookLanguage) -> OfflineSpeechModel? {
-        OfflineSpeechModel.resolve(selectedOfflineModels[language], for: language)
-    }
-    public func selectOfflineModel(_ model: OfflineSpeechModel, for language: BookLanguage) {
-        selectedOfflineModels[language] = model
-    }
-    public func selectedOfflineVoice(for model: OfflineSpeechModel) -> OfflineSpeechVoice? {
-        selectedOfflineVoices[model] ?? model.defaultVoice
-    }
-    public func selectOfflineVoice(_ voice: OfflineSpeechVoice, for model: OfflineSpeechModel) {
-        applyVoiceSettings(voiceSettingsUseCase.saveOfflineVoice(voice, for: model))
-    }
-
-    private func applyVoiceSettings(_ settings: SpeechProviderSettings) {
-        selectedProvider = settings.provider
-        selectedAppleVoiceIDs = settings.appleVoiceIDs
-        selectedOfflineModels = settings.offlineModels
-        selectedOfflineVoices = settings.offlineVoices
     }
 
     private func ensureProfile() -> Bool {

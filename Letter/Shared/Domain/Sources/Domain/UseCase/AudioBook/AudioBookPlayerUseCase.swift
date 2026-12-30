@@ -30,6 +30,9 @@ public protocol AudioBookPlayerUseCase: AudioBookPlaybackRateProviding {
     func seek(to fraction: Double)
     func skip(seconds: TimeInterval)
     func setReadingRate(_ rate: Double)
+    /// Saves the voice for the active book, continuing playback from the current position.
+    func setSpeechSelection(_ selection: SpeechSelection)
+    func speechSelection(for book: Book) -> SpeechSelection
     func setAutomaticallyPlaysNextChapter(_ enabled: Bool)
     func moveToPreviousChapter()
     func moveToNextChapter()
@@ -41,6 +44,7 @@ public struct AudioBookPlayerState: Sendable {
     public var books: [Book] = []
     public var readingRate = 1.0
     public var savedReadingRates: [UUID: Double] = [:]
+    public var savedSpeechSelections: [UUID: SpeechSelection] = [:]
     public var automaticallyPlaysNextChapter = true
     public var activeBookID: UUID?
     public var activeChapterID: UUID?
@@ -81,7 +85,7 @@ public final class ImpAudioBookPlayerUseCase: AudioBookPlayerUseCase {
     private func reloadBooks() {
         do {
             state.books = try libraryUseCase.loadBooks()
-            try restoreReadingRates(for: state.books)
+            try restorePlaybackSettings(for: state.books)
         } catch {
             onFailure?(.library)
         }
@@ -98,6 +102,7 @@ public final class ImpAudioBookPlayerUseCase: AudioBookPlayerUseCase {
         }
         try libraryUseCase.resetBook(id: id)
         state.savedReadingRates[id] = 1
+        state.savedSpeechSelections[id] = nil
         synchronizeLibrary()
     }
 
@@ -114,21 +119,25 @@ public final class ImpAudioBookPlayerUseCase: AudioBookPlayerUseCase {
                 requiresRestartOnResume = false
             }
             state.books = books
-            try restoreReadingRates(for: books)
+            try restorePlaybackSettings(for: books)
         } catch {
             onFailure?(.library)
         }
     }
 
-    private func restoreReadingRates(for books: [Book]) throws {
+    private func restorePlaybackSettings(for books: [Book]) throws {
         var rates: [UUID: Double] = [:]
+        var selections: [UUID: SpeechSelection] = [:]
         for book in books {
             rates[book.id] = try checkpointUseCase.savedReadingRate(for: book.id)
+            selections[book.id] = try checkpointUseCase.savedSpeechSelection(for: book)
         }
         if let activeBookID = state.activeBookID {
             rates[activeBookID] = state.readingRate
+            selections[activeBookID] = state.savedSpeechSelections[activeBookID]
         }
         state.savedReadingRates = rates
+        state.savedSpeechSelections = selections
     }
 
     private func book(id: UUID) -> Book? {
@@ -197,7 +206,8 @@ public final class ImpAudioBookPlayerUseCase: AudioBookPlayerUseCase {
                 ),
                 from: state.currentCharacterOffset,
                 rate: state.readingRate,
-                language: context.book.language
+                language: context.book.language,
+                speechSelection: state.savedSpeechSelections[context.book.id]
             )
             requiresRestartOnResume = false
         } catch {
@@ -282,6 +292,23 @@ public final class ImpAudioBookPlayerUseCase: AudioBookPlayerUseCase {
         if let bookID = state.activeBookID {
             state.savedReadingRates[bookID] = state.readingRate
         }
+        applyPlaybackSettingChange()
+    }
+
+    public func setSpeechSelection(_ selection: SpeechSelection) {
+        guard let book = activeContext?.book,
+              let resolved = selection.resolved(for: book.language),
+              state.savedSpeechSelections[book.id] != resolved else { return }
+        state.savedSpeechSelections[book.id] = resolved
+        applyPlaybackSettingChange()
+    }
+
+    public func speechSelection(for book: Book) -> SpeechSelection {
+        state.savedSpeechSelections[book.id]
+            ?? playbackUseCase.defaultSpeechSelection(for: book.language)
+    }
+
+    private func applyPlaybackSettingChange() {
         persistActivePosition(force: true)
         if state.isPlaying, !state.isPaused {
             play()
@@ -389,6 +416,7 @@ public final class ImpAudioBookPlayerUseCase: AudioBookPlayerUseCase {
                 chapterID: activeChapterID,
                 characterOffset: state.currentCharacterOffset,
                 rateMultiplier: state.readingRate,
+                speechSelection: state.savedSpeechSelections[activeBookID],
                 force: force
             )
             apply(checkpoint, to: activeBookID)

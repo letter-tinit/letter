@@ -28,6 +28,7 @@ struct AudioBookPlayerControls: View {
             } setValue: { scrubProgress = $0 }
             AudioBookTransportControls(bookID: book.id, chapterID: chapter.id)
             AudioBookRatePicker(bookID: book.id, rates: rates, isEnabled: isActive)
+            AudioBookVoiceRow(book: book, isEnabled: isActive)
             Toggle("audioBook.automaticChapterAdvance".localized, isOn: Binding(
                 get: { viewModel.automaticallyPlaysNextChapter },
                 set: { viewModel.automaticallyPlaysNextChapter = $0 }

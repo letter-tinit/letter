@@ -6,11 +6,13 @@ public protocol PlaybackCheckpointUseCase: AnyObject {
     func restorePosition(in book: Book) throws -> Book
     func savedOffset(for chapterID: UUID, in book: Book) -> Int
     func savedReadingRate(for bookID: UUID) throws -> Double
+    func savedSpeechSelection(for book: Book) throws -> SpeechSelection?
     func recordProgress(
         in book: Book,
         chapterID: UUID,
         characterOffset: Int,
         rateMultiplier: Double,
+        speechSelection: SpeechSelection?,
         force: Bool
     ) throws -> BookPlaybackCheckpoint
     func deleteCheckpoint(for bookID: UUID) throws
@@ -57,6 +59,10 @@ public final class ImpPlaybackCheckpointUseCase: PlaybackCheckpointUseCase {
         return rate.isFinite ? min(max(rate, 0.5), 3) : 1
     }
 
+    public func savedSpeechSelection(for book: Book) throws -> SpeechSelection? {
+        try repository.checkpoint(for: book.id)?.speechSelection?.resolved(for: book.language)
+    }
+
     public func savedOffset(for chapterID: UUID, in book: Book) -> Int {
         if book.lastPosition?.chapterID == chapterID {
             return book.lastPosition?.characterOffset ?? 0
@@ -72,6 +78,7 @@ public final class ImpPlaybackCheckpointUseCase: PlaybackCheckpointUseCase {
         chapterID: UUID,
         characterOffset: Int,
         rateMultiplier: Double,
+        speechSelection: SpeechSelection? = nil,
         force: Bool = false
     ) throws -> BookPlaybackCheckpoint {
         guard let chapter = book.chapters.first(where: { $0.id == chapterID }) else {
@@ -93,7 +100,8 @@ public final class ImpPlaybackCheckpointUseCase: PlaybackCheckpointUseCase {
                 current: previousFurthest,
                 candidate: position,
                 in: book
-            )
+            ),
+            speechSelection: speechSelection
         )
         guard saved != checkpoint else { return checkpoint }
         guard force || evaluator.shouldPersist(

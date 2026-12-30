@@ -28,7 +28,10 @@ final class AppContainer: AppViewModelFactory {
     private let kokoroSpeechEngine = KokoroSpeechEngine()
     private lazy var audioBookPlayerUseCase = makeAudioBookPlayerUseCase()
     // The shared playback session has one callback owner across SwiftUI view rebuilds.
-    private lazy var audioBookPlayerViewModel = AudioBookPlayerViewModel(useCase: audioBookPlayerUseCase)
+    private lazy var audioBookPlayerViewModel = AudioBookPlayerViewModel(
+        useCase: audioBookPlayerUseCase,
+        appleVoiceCatalog: ImpSystemAppleSpeechVoiceCatalogRepository()
+    )
 
     init(inMemory: Bool = false, storeURL: URL? = nil) {
         if !inMemory {
@@ -156,11 +159,7 @@ final class AppContainer: AppViewModelFactory {
                 repository: habitRepository,
                 backupRepository: ImpBackupRepository(coordinator: backupCoordinator)
             ),
-            calendarPreferences: calendarPreferences,
-            voiceSettingsUseCase: ImpSpeechProviderSettingsUseCase(
-                repository: speechProviderSettingsRepository
-            ),
-            appleVoiceCatalog: ImpSystemAppleSpeechVoiceCatalogRepository()
+            calendarPreferences: calendarPreferences
         )
     }
 

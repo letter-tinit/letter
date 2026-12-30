@@ -124,6 +124,78 @@ final class AudioBookPlayerUseCaseTests: XCTestCase {
         XCTAssertEqual(harness.playback.stopCount, 2)
     }
 
+    func test_setSpeechSelection_persistsPerBookAndLeavesOtherBooksOnDefault() {
+        let first = AudioBookTestFactory.book()
+        let second = AudioBookTestFactory.book(language: .english)
+        let harness = makeUseCase(books: [first, second])
+        let selection = SpeechSelection.offline(model: .vieNeuV3Nano, voice: .maiAnh)
+
+        harness.useCase.openChapterForViewing(bookID: first.id, chapterID: first.chapters[0].id)
+        harness.useCase.setSpeechSelection(selection)
+        harness.useCase.synchronizeLibrary()
+
+        XCTAssertEqual(harness.useCase.speechSelection(for: first), selection)
+        XCTAssertEqual(harness.useCase.speechSelection(for: second), .apple(voiceID: "default.english"))
+        XCTAssertEqual(harness.checkpoints.checkpoints[first.id]?.speechSelection, selection)
+        XCTAssertNil(harness.checkpoints.checkpoints[second.id]?.speechSelection)
+        XCTAssertTrue(harness.playback.playRequests.isEmpty)
+    }
+
+    func test_setSpeechSelectionWhilePlaying_restartsAtCurrentOffsetAndSurvivesProgress() {
+        let chapter = AudioBookTestFactory.chapter(content: String(repeating: "a", count: 200))
+        let book = AudioBookTestFactory.book(chapters: [chapter])
+        let harness = makeUseCase(books: [book])
+        let selection = SpeechSelection.apple(voiceID: "voice.vi")
+        harness.useCase.togglePlayback(bookID: book.id, chapterID: chapter.id)
+        harness.playback.onStateChanged?(.playing)
+        harness.useCase.seek(to: 0.25)
+
+        harness.useCase.setSpeechSelection(selection)
+        harness.playback.onProgress?(SpeechPlaybackProgress(
+            chapterID: chapter.id, characterOffset: 150, totalCharacterCount: 200
+        ))
+
+        XCTAssertEqual(harness.playback.playRequests.last?.characterOffset, 50)
+        XCTAssertEqual(harness.playback.playRequests.last?.speechSelection, selection)
+        XCTAssertEqual(harness.checkpoints.checkpoints[book.id]?.position.characterOffset, 150)
+        XCTAssertEqual(harness.checkpoints.checkpoints[book.id]?.speechSelection, selection)
+    }
+
+    func test_setSpeechSelectionWhilePaused_restartsWithNewVoiceOnResume() {
+        let book = AudioBookTestFactory.book()
+        let harness = makeUseCase(books: [book])
+        harness.useCase.togglePlayback(bookID: book.id, chapterID: book.chapters[0].id)
+        harness.playback.onStateChanged?(.paused)
+
+        harness.useCase.setSpeechSelection(.apple(voiceID: "voice.vi"))
+        XCTAssertEqual(harness.playback.playRequests.count, 1)
+        harness.useCase.togglePlayback()
+
+        XCTAssertEqual(harness.playback.resumeCount, 0)
+        XCTAssertEqual(harness.playback.playRequests.last?.speechSelection, .apple(voiceID: "voice.vi"))
+    }
+
+    func test_setSpeechSelection_ignoresModelForAnotherLanguage() {
+        let book = AudioBookTestFactory.book(language: .vietnamese)
+        let harness = makeUseCase(books: [book])
+        harness.useCase.openChapterForViewing(bookID: book.id, chapterID: book.chapters[0].id)
+
+        harness.useCase.setSpeechSelection(.offline(model: .kokoro82M, voice: .kokoroHeart))
+
+        XCTAssertEqual(harness.useCase.speechSelection(for: book), .apple(voiceID: "default.vietnamese"))
+    }
+
+    func test_resetBook_restoresDefaultSpeechSelection() throws {
+        let book = AudioBookTestFactory.book()
+        let harness = makeUseCase(books: [book])
+        harness.useCase.openChapterForViewing(bookID: book.id, chapterID: book.chapters[0].id)
+        harness.useCase.setSpeechSelection(.apple(voiceID: "voice.vi"))
+
+        try harness.useCase.resetBook(id: book.id)
+
+        XCTAssertEqual(harness.useCase.speechSelection(for: book), .apple(voiceID: "default.vietnamese"))
+    }
+
     private func makeUseCase(
         books: [Book],
         checkpoints: [UUID: BookPlaybackCheckpoint] = [:]
@@ -157,6 +229,7 @@ private final class FakeAudioBookPlaybackUseCase: AudioBookPlaybackUseCase {
         let characterOffset: Int
         let rate: Double
         let language: BookLanguage
+        let speechSelection: SpeechSelection?
     }
 
     var onProgress: ((SpeechPlaybackProgress) -> Void)?
@@ -178,15 +251,21 @@ private final class FakeAudioBookPlaybackUseCase: AudioBookPlaybackUseCase {
         chapter: BookChapter,
         from characterOffset: Int,
         rate: Double,
-        language: BookLanguage
+        language: BookLanguage,
+        speechSelection: SpeechSelection?
     ) throws {
         playRequests.append(PlayRequest(
             bookTitle: bookTitle,
             chapter: chapter,
             characterOffset: characterOffset,
             rate: rate,
-            language: language
+            language: language,
+            speechSelection: speechSelection
         ))
+    }
+
+    func defaultSpeechSelection(for language: BookLanguage) -> SpeechSelection {
+        .apple(voiceID: "default.\(language.rawValue)")
     }
 
     func pause() {

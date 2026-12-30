@@ -1,6 +1,6 @@
 import Foundation
 
-public enum OfflineSpeechModel: String, CaseIterable, Sendable, Hashable {
+public enum OfflineSpeechModel: String, Codable, CaseIterable, Sendable, Hashable {
     case vieNeuV3Turbo
     case vieNeuV3Nano
     case kokoro82M
@@ -47,7 +47,7 @@ public enum OfflineSpeechModel: String, CaseIterable, Sendable, Hashable {
     }
 }
 
-public struct OfflineSpeechVoice: RawRepresentable, Hashable, Sendable {
+public struct OfflineSpeechVoice: RawRepresentable, Codable, Hashable, Sendable {
     public let rawValue: String
 
     public init(rawValue: String) { self.rawValue = rawValue }

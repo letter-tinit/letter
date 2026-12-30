@@ -61,6 +61,27 @@ final class AudioBookPlaybackUseCaseTests: XCTestCase {
         XCTAssertTrue(appleEngine.playedRequests.isEmpty)
     }
 
+    func test_playWithBookSelection_overridesSharedSettings() throws {
+        let settings = FakeSpeechProviderSettingsRepository()
+        settings.appleVoiceIDs[.vietnamese] = "shared"
+        let appleEngine = FakeSpeechPlaybackRepository()
+        let offlineEngine = FakeSpeechPlaybackRepository()
+        let useCase = makeUseCase(settings: settings, appleEngine: appleEngine, offlineEngine: offlineEngine)
+        let selection = SpeechSelection.offline(model: .vieNeuV3Nano, voice: .maiAnh)
+
+        try useCase.play(
+            bookTitle: "Book",
+            chapter: AudioBookTestFactory.chapter(),
+            from: 0,
+            rate: 1,
+            language: .vietnamese,
+            speechSelection: selection
+        )
+
+        XCTAssertEqual(offlineEngine.playedRequests.first?.selection, selection)
+        XCTAssertTrue(appleEngine.playedRequests.isEmpty)
+    }
+
     func test_playWithMissingOfflineModel_reportsFailureAndFallsBackToApple() throws {
         let chapter = AudioBookTestFactory.chapter()
         let settings = FakeSpeechProviderSettingsRepository()

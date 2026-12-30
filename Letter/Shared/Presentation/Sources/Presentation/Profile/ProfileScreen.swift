@@ -19,7 +19,6 @@ public struct ProfileScreen: View {
     @State private var title = "profile.tab.title".localized
     @State private var isEarliestMonthPickerPresented = false
     @State private var isFinanceLockSettingsPresented = false
-    @State private var isSpeechProviderSettingsPresented = false
     @State private var isClearDataConfirmationPresented = false
     private let onDataChanged: () -> Void
     
@@ -128,14 +127,6 @@ public struct ProfileScreen: View {
         ) {
             FinanceLockSettingsView()
         }
-        .sheet(isPresented: $isSpeechProviderSettingsPresented) {
-            ProfileVoiceSettingsSheet {
-                profileViewModel.toastMessage = ToastMessage(
-                    text: "audioBook.speechSettings.saved".localized,
-                    type: .success
-                )
-            }
-        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 AppSelector(
@@ -220,13 +211,6 @@ public struct ProfileScreen: View {
                         .appGlassEffect(
                             .regular.interactive()
                         )
-                }
-            }
-
-            CommonRowView(.init(title: "audioBook.speechSettings.title".localized)) {
-                Button { isSpeechProviderSettingsPresented = true } label: {
-                    Image(systemName: "waveform")
-                        .foregroundStyle(.secondary)
                 }
             }
         }
