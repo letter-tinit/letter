@@ -24,13 +24,18 @@ public struct ActiveAudioBookPlayback: Equatable, Sendable {
 @MainActor
 public final class AudioBookPlayerViewModel {
     private let useCase: any AudioBookPlayerUseCase
+    private let appleVoiceCatalog: any AppleSpeechVoiceCatalogRepository
     private var state: AudioBookPlayerState
 
     public private(set) var toastMessage: ToastMessage?
     @ObservationIgnored public var onBookChanged: ((Book) -> Void)?
 
-    public init(useCase: any AudioBookPlayerUseCase) {
+    public init(
+        useCase: any AudioBookPlayerUseCase,
+        appleVoiceCatalog: any AppleSpeechVoiceCatalogRepository
+    ) {
         self.useCase = useCase
+        self.appleVoiceCatalog = appleVoiceCatalog
         state = useCase.state
         useCase.onStateChanged = { [weak self] state in
             self?.state = state
@@ -89,6 +94,16 @@ public final class AudioBookPlayerViewModel {
     public func seek(to fraction: Double) { useCase.seek(to: fraction) }
     public func skip(seconds: TimeInterval) { useCase.skip(seconds: seconds) }
     public func setReadingRate(_ rate: Double) { useCase.setReadingRate(rate) }
+    public func speechSelection(for book: Book) -> SpeechSelection {
+        // Read the observed state first so SwiftUI refreshes when the voice changes.
+        state.savedSpeechSelections[book.id] ?? useCase.speechSelection(for: book)
+    }
+    public func setSpeechSelection(_ selection: SpeechSelection) {
+        useCase.setSpeechSelection(selection)
+    }
+    public func availableAppleVoices(for language: BookLanguage) -> [AppleSpeechVoice] {
+        appleVoiceCatalog.availableVoices(for: language)
+    }
     public func moveToPreviousChapter() { useCase.moveToPreviousChapter() }
     public func moveToNextChapter() { useCase.moveToNextChapter() }
     public func isActive(bookID: UUID, chapterID: UUID) -> Bool {

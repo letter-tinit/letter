@@ -409,22 +409,19 @@
 "audioBook.section.publicationInfo" = "Publication information";
 "audioBook.section.supplementary" = "Supplementary content";
 "audioBook.error.speechProvider" = "The selected speech provider couldn't create audio. Check its credential and network connection.";
-"audioBook.speechSettings.title" = "Speech Provider";
-"audioBook.speechSettings.saved" = "Speech settings saved.";
-"audioBook.speechSettings.loading" = "Loading speech settings…";
+"audioBook.speechSettings.title" = "Voice";
 "audioBook.speechSettings.provider" = "Speech provider";
 "audioBook.speechSettings.apple" = "Apple (On-device)";
 "audioBook.speechSettings.apple.default" = "System default";
 "audioBook.speechSettings.apple.footer" = "Available voices depend on voices installed on this device.";
 "audioBook.speechSettings.offline" = "Offline (On-device)";
-"audioBook.speechSettings.offline.english" = "English";
-"audioBook.speechSettings.offline.vietnamese" = "Vietnamese";
 "audioBook.speechSettings.offline.vieNeu" = "VieNeu v3 Turbo";
 "audioBook.speechSettings.offline.vieNeuNano" = "VieNeu v3 Nano (Preview)";
-"audioBook.speechSettings.offline.preparing" = "Preparing the selected model…";
 "audioBook.speechSettings.offline.kokoro" = "Kokoro 82M (Preview)";
-"audioBook.speechSettings.offline.footer" = "Offline speech supports Vietnamese with VieNeu and English with Kokoro. Kokoro downloads about 93 MB on first playback, then works offline. Unrecognized English words are spelled aloud.";
+"audioBook.speechSettings.offline.footer.vietnamese" = "VieNeu works offline.";
+"audioBook.speechSettings.offline.footer.english" = "Kokoro downloads about 93 MB on first playback, then works offline. Unrecognized English words are spelled aloud.";
 "audioBook.speechSettings.voice" = "Voice";
+"audioBook.speechSettings.model" = "Model";
 "audioBook.error.offlineFallback" = "The offline voice is unavailable. Playback continued with Apple voice.";
 "finance.section.title" = "Finance section";
 

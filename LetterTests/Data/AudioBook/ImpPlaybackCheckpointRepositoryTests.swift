@@ -89,6 +89,47 @@ final class ImpPlaybackCheckpointRepositoryTests: XCTestCase {
         XCTAssertNil(try repository.checkpoint(for: uuid(7)))
     }
 
+    func test_speechSelection_persistsToStorageURLAndReloads() throws {
+        let storageURL = makeStorageURL()
+        let selections: [SpeechSelection] = [
+            .apple(voiceID: nil), .apple(voiceID: "voice"),
+            .offline(model: .vieNeuV3Nano, voice: .maiAnh)
+        ]
+        let repository = ImpPlaybackCheckpointRepository(storageURL: storageURL)
+        for (index, selection) in selections.enumerated() {
+            try repository.save(BookPlaybackCheckpoint(
+                position: BookReadingPosition(chapterID: uuid(80), characterOffset: 1),
+                rateMultiplier: 1,
+                speechSelection: selection
+            ), for: uuid(index))
+        }
+
+        let reloaded = ImpPlaybackCheckpointRepository(storageURL: storageURL)
+
+        for (index, selection) in selections.enumerated() {
+            XCTAssertEqual(try reloaded.checkpoint(for: uuid(index))?.speechSelection, selection)
+        }
+    }
+
+    func test_load_keepsPositionsForLegacyAndUnknownSpeechSelections() throws {
+        let storageURL = makeStorageURL()
+        let position = #"{"chapterID":"\#(uuid(90))","characterOffset":42}"#
+        let json = #"""
+        [{"bookID":"\#(uuid(8))","checkpoint":{"position":\#(position),"rateMultiplier":1.5}},
+         {"bookID":"\#(uuid(9))","checkpoint":{"position":\#(position),"rateMultiplier":2,
+          "speechSelection":{"offline":{"model":"removedModel","voice":"x"}}}}]
+        """#
+        try Data(json.utf8).write(to: storageURL)
+
+        let repository = ImpPlaybackCheckpointRepository(storageURL: storageURL)
+
+        for id in [uuid(8), uuid(9)] {
+            let checkpoint = try repository.checkpoint(for: id)
+            XCTAssertEqual(checkpoint?.position.characterOffset, 42)
+            XCTAssertNil(checkpoint?.speechSelection)
+        }
+    }
+
     private func makeCheckpoint(
         chapterID: UUID,
         offset: Int,

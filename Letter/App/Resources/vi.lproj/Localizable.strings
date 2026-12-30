@@ -408,22 +408,19 @@
 "audioBook.section.publicationInfo" = "Thông tin xuất bản";
 "audioBook.section.supplementary" = "Nội dung bổ sung";
 "audioBook.error.speechProvider" = "Nhà cung cấp giọng đọc không thể tạo âm thanh. Hãy kiểm tra khóa truy cập và kết nối mạng.";
-"audioBook.speechSettings.title" = "Nhà cung cấp giọng đọc";
-"audioBook.speechSettings.saved" = "Đã lưu cài đặt giọng đọc.";
-"audioBook.speechSettings.loading" = "Đang tải cài đặt giọng đọc…";
+"audioBook.speechSettings.title" = "Giọng đọc";
 "audioBook.speechSettings.provider" = "Nhà cung cấp giọng đọc";
 "audioBook.speechSettings.apple" = "Apple (Trên thiết bị)";
 "audioBook.speechSettings.apple.default" = "Mặc định hệ thống";
 "audioBook.speechSettings.apple.footer" = "Các giọng có sẵn phụ thuộc vào những giọng đã cài trên thiết bị.";
 "audioBook.speechSettings.offline" = "Ngoại tuyến (Trên thiết bị)";
-"audioBook.speechSettings.offline.english" = "Tiếng Anh";
-"audioBook.speechSettings.offline.vietnamese" = "Tiếng Việt";
 "audioBook.speechSettings.offline.vieNeu" = "VieNeu v3 Turbo";
 "audioBook.speechSettings.offline.vieNeuNano" = "VieNeu v3 Nano (Thử nghiệm)";
-"audioBook.speechSettings.offline.preparing" = "Đang chuẩn bị model đã chọn…";
 "audioBook.speechSettings.offline.kokoro" = "Kokoro 82M (Thử nghiệm)";
-"audioBook.speechSettings.offline.footer" = "Giọng ngoại tuyến hỗ trợ tiếng Việt với VieNeu và tiếng Anh với Kokoro. Kokoro tải khoảng 93 MB trong lần phát đầu tiên, sau đó hoạt động ngoại tuyến. Các từ tiếng Anh chưa nhận diện được sẽ được đánh vần.";
+"audioBook.speechSettings.offline.footer.vietnamese" = "VieNeu hoạt động ngoại tuyến.";
+"audioBook.speechSettings.offline.footer.english" = "Kokoro tải khoảng 93 MB trong lần phát đầu tiên, sau đó hoạt động ngoại tuyến. Các từ tiếng Anh chưa nhận diện được sẽ được đánh vần.";
 "audioBook.speechSettings.voice" = "Giọng đọc";
+"audioBook.speechSettings.model" = "Model";
 "audioBook.error.offlineFallback" = "Giọng ngoại tuyến không khả dụng. Tiếp tục phát bằng giọng Apple.";
 "finance.section.title" = "Mục tài chính";
 

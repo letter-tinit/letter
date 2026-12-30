@@ -15,8 +15,11 @@ public protocol AudioBookPlaybackUseCase: AnyObject {
         chapter: BookChapter,
         from characterOffset: Int,
         rate: Double,
-        language: BookLanguage
+        language: BookLanguage,
+        speechSelection: SpeechSelection?
     ) throws
+    /// The voice used by books without their own selection.
+    func defaultSpeechSelection(for language: BookLanguage) -> SpeechSelection
     func pause()
     func resume()
     func stop()
@@ -70,12 +73,13 @@ public final class ImpAudioBookPlaybackUseCase: AudioBookPlaybackUseCase {
         chapter: BookChapter,
         from characterOffset: Int,
         rate: Double,
-        language: BookLanguage
+        language: BookLanguage,
+        speechSelection: SpeechSelection? = nil
     ) throws {
         guard !chapter.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw AudioBookError.emptyBook
         }
-        let selection = selectedSpeech(for: language)
+        let selection = speechSelection?.resolved(for: language) ?? fallbackSelection(for: language)
         let request = SpeechPlaybackRequest(
             bookTitle: bookTitle, chapterTitle: chapter.title, chapterID: chapter.id,
             text: chapter.content,
@@ -118,17 +122,20 @@ public final class ImpAudioBookPlaybackUseCase: AudioBookPlaybackUseCase {
             .skippedOffset(from: currentOffset, seconds: seconds)
     }
 
-    private func selectedSpeech(for language: BookLanguage) -> SpeechSelection {
-        switch settings.loadProvider() {
-        case .apple:
+    public func defaultSpeechSelection(for language: BookLanguage) -> SpeechSelection {
+        guard settings.loadProvider() == .offline,
+              let model = settings.loadOfflineModel(for: language) else {
             return .apple(voiceID: settings.loadAppleVoiceID(for: language))
-        case .offline:
-            guard let model = settings.loadOfflineModel(for: language) else {
-                onFailure?(.offlineUnavailable)
-                return .apple(voiceID: settings.loadAppleVoiceID(for: language))
-            }
-            return .offline(model: model, voice: settings.loadOfflineVoice(for: model) ?? model.defaultVoice)
         }
+        return .offline(model: model, voice: settings.loadOfflineVoice(for: model) ?? model.defaultVoice)
+    }
+
+    private func fallbackSelection(for language: BookLanguage) -> SpeechSelection {
+        let selection = defaultSpeechSelection(for: language)
+        if case .apple = selection, settings.loadProvider() == .offline {
+            onFailure?(.offlineUnavailable)
+        }
+        return selection
     }
 
     private func engine(for selection: SpeechSelection) -> any SpeechPlaybackRepository {

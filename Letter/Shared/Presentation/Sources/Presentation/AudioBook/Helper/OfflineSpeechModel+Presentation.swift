@@ -23,20 +23,3 @@ extension OfflineSpeechVoice {
         }
     }
 }
-
-extension BookLanguage {
-    static let speechDisplayOrder: [Self] = [.english, .vietnamese]
-
-    static var offlineSpeechDisplayOrder: [Self] {
-        speechDisplayOrder.filter { !OfflineSpeechModel.models(for: $0).isEmpty }
-    }
-
-    var offlineSpeechLocalizedName: String {
-        switch self {
-        case .english:
-            "audioBook.speechSettings.offline.english".localized
-        case .vietnamese:
-            "audioBook.speechSettings.offline.vietnamese".localized
-        }
-    }
-}
