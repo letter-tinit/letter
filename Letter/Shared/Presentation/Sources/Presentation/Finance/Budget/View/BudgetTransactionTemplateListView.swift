@@ -5,8 +5,6 @@ import Styleguide
 struct BudgetTransactionTemplateListView: View {
     let plans: [BudgetTransactionTemplate]
     let canCreateTransaction: Bool
-    let cycleDay: Int
-    let onCycleDayChange: (Int) -> Void
     let onCreateTransaction: (BudgetTransactionTemplate) -> Void
     let onSave: (BudgetTransactionTemplate) -> Void
     let onDelete: (UUID) -> Void
@@ -15,18 +13,6 @@ struct BudgetTransactionTemplateListView: View {
 
     var body: some View {
         List {
-            Section("budget.cycleDay.title".localized) {
-                Picker("budget.cycleDay.label".localized, selection: Binding(
-                    get: { cycleDay },
-                    set: onCycleDayChange
-                )) {
-                    ForEach(1...28, id: \.self) { day in
-                        Text(String(format: "%02d", day)).tag(day)
-                    }
-                }
-                .pickerStyle(.menu)
-            }
-
             if plans.isEmpty {
                 Text("budget.transactionTemplate.empty".localized)
                     .customFont(.body)

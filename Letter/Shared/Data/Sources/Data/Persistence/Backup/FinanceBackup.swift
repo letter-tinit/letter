@@ -20,10 +20,9 @@ public struct FinanceBackup: Codable {
     public let balanceMonths: [BalanceMonthBackup]?
     public let budgets: [BudgetBackup]
     public let budgetTransactionTemplates: [BudgetTransactionTemplateBackup]
-    public let budgetCycleDay: Int?
 
     private enum CodingKeys: String, CodingKey {
-        case schemaVersion, backupDate, transactions, netWorths, balanceMonths, budgets, budgetTransactionTemplates, budgetFixedPlans, budgetCycleDay
+        case schemaVersion, backupDate, transactions, netWorths, balanceMonths, budgets, budgetTransactionTemplates, budgetFixedPlans
     }
 
     public init(from decoder: Decoder) throws {
@@ -37,7 +36,6 @@ public struct FinanceBackup: Codable {
         budgetTransactionTemplates = try container.decodeIfPresent([BudgetTransactionTemplateBackup].self, forKey: .budgetTransactionTemplates)
             ?? container.decodeIfPresent([BudgetTransactionTemplateBackup].self, forKey: .budgetFixedPlans)
             ?? []
-        budgetCycleDay = try container.decodeIfPresent(Int.self, forKey: .budgetCycleDay)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -49,10 +47,9 @@ public struct FinanceBackup: Codable {
         try container.encodeIfPresent(balanceMonths, forKey: .balanceMonths)
         try container.encode(budgets, forKey: .budgets)
         try container.encode(budgetTransactionTemplates, forKey: .budgetTransactionTemplates)
-        try container.encodeIfPresent(budgetCycleDay, forKey: .budgetCycleDay)
     }
 
-    public init(schemaVersion: Int, backupDate: Date, transactions: [TransactionBackup], netWorths: [NetWorthBackup], balanceMonths: [BalanceMonthBackup]?, budgets: [BudgetBackup], budgetTransactionTemplates: [BudgetTransactionTemplateBackup] = [], budgetCycleDay: Int? = nil) {
+    public init(schemaVersion: Int, backupDate: Date, transactions: [TransactionBackup], netWorths: [NetWorthBackup], balanceMonths: [BalanceMonthBackup]?, budgets: [BudgetBackup], budgetTransactionTemplates: [BudgetTransactionTemplateBackup] = []) {
         self.schemaVersion = schemaVersion
         self.backupDate = backupDate
         self.transactions = transactions
@@ -60,7 +57,6 @@ public struct FinanceBackup: Codable {
         self.balanceMonths = balanceMonths
         self.budgets = budgets
         self.budgetTransactionTemplates = budgetTransactionTemplates
-        self.budgetCycleDay = budgetCycleDay
     }
 }
 

@@ -9,12 +9,10 @@ import SwiftUI
 
 public struct BudgetCardView: View {
     public let amount: String
-    public let dailyGuidance: String
     public let onTransactionTemplates: () -> Void
 
-    public init(amount: String, dailyGuidance: String = "", onTransactionTemplates: @escaping () -> Void = {}) {
+    public init(amount: String, onTransactionTemplates: @escaping () -> Void = {}) {
         self.amount = amount
-        self.dailyGuidance = dailyGuidance
         self.onTransactionTemplates = onTransactionTemplates
     }
     
@@ -39,8 +37,6 @@ public struct BudgetCardView: View {
             Text(amount)
                 .customFont(.title, weight: .bold)
             
-            Label(dailyGuidance, systemImage: "exclamationmark.circle")
-                .customFont(.footnote, weight: .medium)
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)

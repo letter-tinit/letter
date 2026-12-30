@@ -19,9 +19,8 @@ public final class BudgetViewModel {
     // MARK: - Property
     public var budget: BudgetPresentationModel?
     public private(set) var financeMonths: Set<FinanceMonth> = []
-    public private(set) var configuration = BudgetConfiguration(cycleDay: 1)
+    public private(set) var configuration = BudgetConfiguration()
     public var transactionTemplates: [BudgetTransactionTemplate] { configuration.transactionTemplates }
-    public var cycleDay: Int { configuration.cycleDay }
     public var transactionTemplatesPresenting = false
     public var toastMessage: ToastMessage?
     // Temporary
@@ -63,15 +62,7 @@ public extension BudgetViewModel {
 
     func loadConfiguration() {
         do {
-            let fallbackDay = Calendar.current.component(.day, from: budget?.createdAt ?? .now)
-            configuration = try configurationUseCase.load(defaultCycleDay: fallbackDay)
-        } catch { showError(error.localizedDescription) }
-    }
-
-    func updateCycleDay(_ day: Int) {
-        do {
-            try configurationUseCase.setCycleDay(day)
-            loadConfiguration()
+            configuration = try configurationUseCase.load()
         } catch { showError(error.localizedDescription) }
     }
 
@@ -210,15 +201,10 @@ private extension BudgetViewModel {
                 return
             }
 
-            let calendar = Calendar.current
-            let createdDay = calendar.component(.day, from: .now)
-            let monthLength = calendar.range(of: .day, in: .month, for: month)?.count ?? createdDay
-            let createdAt = calendar.date(byAdding: .day, value: min(createdDay, monthLength) - 1, to: month) ?? month
-            
             let newBudget = Budget(
                 id: UUID(),
                 month: month,
-                createdAt: createdAt,
+                createdAt: .now,
                 isLocked: false,
                 incomeAmount: budgetInputFormState.incomeAmountValue,
                 pyfAmount: budgetInputFormState.pyfAmountValue,

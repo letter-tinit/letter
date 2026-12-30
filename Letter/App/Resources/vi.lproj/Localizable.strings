@@ -462,7 +462,3 @@
 "budget.transactionTemplate.amount.optional" = "Số tiền (không bắt buộc)";
 "budget.transactionTemplate.create" = "Tạo mẫu";
 "budget.transactionTemplate.edit" = "Sửa mẫu";
-"budget.cycleDay.title" = "Ngày ngân sách hàng tháng";
-"budget.cycleDay.label" = "Ngày bắt đầu";
-"budget.dailyGuidance" = "Bạn có khoảng %@ mỗi ngày đến kỳ tiếp theo";
-"budget.dailyGuidance.empty" = "Ngân sách đã hết";

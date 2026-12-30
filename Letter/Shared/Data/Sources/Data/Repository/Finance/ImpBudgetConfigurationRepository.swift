@@ -7,11 +7,10 @@ public final class ImpBudgetConfigurationRepository: BudgetConfigurationReposito
 
     public init(modelContext: ModelContext) { self.modelContext = modelContext }
 
-    public func load(defaultCycleDay: Int) throws -> BudgetConfiguration {
+    public func load() throws -> BudgetConfiguration {
         let plans = try modelContext.fetch(FetchDescriptor<BudgetFixedPlanRecord>(sortBy: [SortDescriptor(\.planDescription)]))
             .map { $0.toDomain() }
-        let settings = try modelContext.fetch(FetchDescriptor<BudgetCycleSettingsRecord>(predicate: #Predicate { $0.id == "global" })).first
-        return BudgetConfiguration(transactionTemplates: plans, cycleDay: settings?.day ?? defaultCycleDay)
+        return BudgetConfiguration(transactionTemplates: plans)
     }
 
     public func saveTransactionTemplate(_ plan: BudgetTransactionTemplate) throws {
@@ -32,16 +31,6 @@ public final class ImpBudgetConfigurationRepository: BudgetConfigurationReposito
 
     public func deleteTransactionTemplate(_ planID: UUID) throws {
         if let record = try findPlan(planID) { modelContext.delete(record) }
-        try modelContext.save()
-    }
-
-    public func updateCycleDay(_ day: Int) throws {
-        let normalizedDay = min(28, max(1, day))
-        if let settings = try modelContext.fetch(FetchDescriptor<BudgetCycleSettingsRecord>(predicate: #Predicate { $0.id == "global" })).first {
-            settings.day = normalizedDay
-        } else {
-            modelContext.insert(BudgetCycleSettingsRecord(day: normalizedDay))
-        }
         try modelContext.save()
     }
 

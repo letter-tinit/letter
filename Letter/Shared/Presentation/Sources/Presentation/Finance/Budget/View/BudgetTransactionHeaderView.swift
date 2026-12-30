@@ -19,13 +19,9 @@ struct BudgetTransactionHeaderView: View {
         }
         .customFont(.title3)
         .padding(.vertical, 4)
-        .padding(.horizontal, 16)
-        .appGlassEffect(
-            .regular.tint(.mint.opacity(0.2)),
-            in: .rect(cornerRadius: 4)
-        )
+        .padding(.horizontal)
         .frame(maxWidth: .infinity, alignment: .trailing)
-        .padding(.trailing)
+// .padding(.trailing)
         .foregroundStyle(.primary)
     }
 }

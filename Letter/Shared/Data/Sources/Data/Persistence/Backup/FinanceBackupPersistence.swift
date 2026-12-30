@@ -71,10 +71,6 @@ public final class FinanceBackupPersistence {
         let budgetTransactionTemplates = try modelContext.fetch(FetchDescriptor<BudgetFixedPlanRecord>(
             sortBy: [SortDescriptor(\.planDescription)]
         )).map(BudgetTransactionTemplateBackup.init)
-        let budgetCycleDay = try modelContext.fetch(FetchDescriptor<BudgetCycleSettingsRecord>(
-            predicate: #Predicate { $0.id == "global" }
-        )).first?.day
-
         return FinanceBackup(
             schemaVersion: FinanceBackup.schemaVersion,
             backupDate: .now,
@@ -82,8 +78,7 @@ public final class FinanceBackupPersistence {
             netWorths: netWorths,
             balanceMonths: balanceMonths,
             budgets: budgets,
-            budgetTransactionTemplates: budgetTransactionTemplates,
-            budgetCycleDay: budgetCycleDay
+            budgetTransactionTemplates: budgetTransactionTemplates
         )
     }
 
@@ -113,7 +108,6 @@ public final class FinanceBackupPersistence {
         deleteAll(try modelContext.fetch(FetchDescriptor<BalanceMonthRecord>()))
         deleteAll(try modelContext.fetch(FetchDescriptor<BudgetRecord>()))
         deleteAll(try modelContext.fetch(FetchDescriptor<BudgetFixedPlanRecord>()))
-        deleteAll(try modelContext.fetch(FetchDescriptor<BudgetCycleSettingsRecord>()))
     }
 
     private func deleteAll<T: PersistentModel>(_ models: [T]) {
@@ -160,10 +154,6 @@ public final class FinanceBackupPersistence {
                                                       amount: planBackup.amount, categoryRawValue: planBackup.categoryRawValue))
         }
 
-        if let cycleDay = backup.budgetCycleDay {
-            modelContext.insert(BudgetCycleSettingsRecord(day: cycleDay))
-        }
-        
         // NETWORTH
         for netWorthBackup in backup.netWorths {
             let netWorth = NetWorthModel(
