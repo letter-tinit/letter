@@ -456,7 +456,7 @@
 
 "audioBook.bookmark.allRemoved" = "All bookmarks removed";
 
-"budget.transactionTemplate.title" = "Transaction templates";
+"budget.transactionTemplate.title" = "Templates";
 "budget.transactionTemplate.empty" = "Create a template to quickly add a transaction.";
 "budget.transactionTemplate.details" = "Template details";
 "budget.transactionTemplate.name" = "Description";
